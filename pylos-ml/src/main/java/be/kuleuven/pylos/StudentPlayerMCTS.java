@@ -102,13 +102,13 @@ public class StudentPlayerMCTS extends PylosPlayer {
             // 2. Expansion + 3. Evaluation
             double value;
             if (simulator.getState() == PylosGameState.COMPLETED) {
-                value = terminalValue(PLAYER_COLOR);
+                value = terminalValue(simulator.getColor());
             } else {
                 expand(leaf, board);
-                value = valueFunction.evaluate(board, PLAYER_COLOR);
+                value = valueFunction.evaluate(board, simulator.getColor());
             }
             // 4. Backpropagation
-            backPropagate(leaf, value, PLAYER_COLOR);
+            backPropagate(leaf, value, simulator.getColor());
 
             if (System.nanoTime() - deadline >= 0) {
                 break;
@@ -481,7 +481,7 @@ public class StudentPlayerMCTS extends PylosPlayer {
         public static final int QA = 255;
         public static final int QB = 64;
 
-        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpoints/value-60-32-50/quantised.bin");
+        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpointsTact/value-162-32-50/quantised.bin");
         public static final NetworkWeights WEIGHTS = NetworkWeights.loadAtClassInit(WEIGHTS_PATH, INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE);
 
         @Override
@@ -519,7 +519,7 @@ public class StudentPlayerMCTS extends PylosPlayer {
         public static final int QA = 255;
         public static final int QB = 64;
 
-        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpoints/policy-60-32-50/quantised.bin");
+        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpointsTact/policy-162-32-50/quantised.bin");
         public static final NetworkWeights WEIGHTS = NetworkWeights.loadAtClassInit(WEIGHTS_PATH, INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE);
 
         @Override

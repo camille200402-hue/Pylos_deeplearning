@@ -21,7 +21,7 @@ const NUM_OUTPUTS: usize = 991;
 const DATA_PATHS: &[&str] = &["data/run_20261125_154811_328"];
 
 const INPUT_SIZE: usize = Encoding::NUM_FEATURES;
-const SUPERBATCHES: usize = 50;
+const SUPERBATCHES: usize = 10;
 const SAVE_RATE: usize = 10;
 const MAPPING_THREADS: usize = 2;
 

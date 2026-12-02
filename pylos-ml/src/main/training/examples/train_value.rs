@@ -5,7 +5,7 @@ use pylos_train::common::loader::DataLoader;
 use pylos_train::common::{logger, run, save};
 use pylos_train::common::inputs::{BinaryInput, DenseInput, InputsMapper};
 use pylos_train::common::run::{TrainingSchedule, TrainingSteps};
-use pylos_train::features::{InputEncoding, SphereOccupancy};
+use pylos_train::features::{InputEncoding, TacticalEncoding};
 use pylos_train::value::data::ValueSample;
 use pylos_train::value::model::Value;
 
@@ -15,12 +15,12 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 // Training configuration.
 const NET_NAME: &str = "value";
 
-type Encoding = SphereOccupancy;
+type Encoding = TacticalEncoding;
 const HIDDEN_SIZE: usize = 32;
 const DATA_PATHS: &[&str] = &["data/run_20261118_152058_567"];
 
 const INPUT_SIZE: usize = Encoding::NUM_FEATURES;
-const SUPERBATCHES: usize = 50;
+const SUPERBATCHES: usize = 10;
 const SAVE_RATE: usize = 10;
 const MAPPING_THREADS: usize = 2;
 
@@ -60,7 +60,7 @@ fn main() -> anyhow::Result<()> {
             let superbatch = step.superbatch();
             if superbatch.is_multiple_of(SAVE_RATE) || superbatch == step.final_superbatch() {
                 let name = format!("{NET_NAME}-{INPUT_SIZE}-{HIDDEN_SIZE}-{superbatch}");
-                let directory = Path::new("checkpoints").join(name);
+                let directory = Path::new("checkpointsTact").join(name);
                 save::checkpoint(model, &directory).unwrap();
                 println!("Saved {}", directory.display());
             }
