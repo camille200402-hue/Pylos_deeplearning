@@ -455,7 +455,7 @@ public class StudentPlayerMCTS extends PylosPlayer {
     }
 
     public static final class ValueNetwork implements ValueFunction {
-        public static final int INPUT_SIZE = 162;
+        public static final int INPUT_SIZE = 60;
         public static final int HIDDEN_SIZE = 32;
         public static final int OUTPUT_SIZE = 1;
 
@@ -493,7 +493,7 @@ public class StudentPlayerMCTS extends PylosPlayer {
     }
 
     public static final class PolicyNetwork implements PolicyFunction {
-        public static final int INPUT_SIZE = 120;
+        public static final int INPUT_SIZE = 60;
         public static final int HIDDEN_SIZE = 32;
         public static final int OUTPUT_SIZE = 991;
 

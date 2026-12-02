@@ -28,12 +28,12 @@ public class PylosMain {
     public static void main(String[] args) {
         /* !!! jvm argument !!! -ea */
 
-        startSPRT();
-//        startEloRoundRobinTournament();
+        //startSPRT();
+        //startEloRoundRobinTournament();
 
         //startSingleGame();
         //startBattle();
-        //startBattleMultithreaded();
+        startBattleMultithreaded();
         //startRoundRobinTournament();
     }
 
@@ -106,7 +106,7 @@ public class PylosMain {
         int nRuns = 1000;
         int nThreads = 8;
 
-        PylosPlayerType p1 = new PylosPlayerType("BestFit") {
+        PylosPlayerType p1 = new PylosPlayerType("AI") {
             @Override
             public PylosPlayer create() {
                 return new PylosPlayerBestFit();
