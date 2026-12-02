@@ -102,13 +102,13 @@ public class StudentPlayerMCTS extends PylosPlayer {
             // 2. Expansion + 3. Evaluation
             double value;
             if (simulator.getState() == PylosGameState.COMPLETED) {
-                value = terminalValue(PLAYER_COLOR);
+                value = terminalValue(simulator.getColor());
             } else {
                 expand(leaf, board);
-                value = valueFunction.evaluate(board, PLAYER_COLOR);
+                value = valueFunction.evaluate(board, simulator.getColor());
             }
             // 4. Backpropagation
-            backPropagate(leaf, value, PLAYER_COLOR);
+            backPropagate(leaf, value, simulator.getColor());
 
             if (System.nanoTime() - deadline >= 0) {
                 break;
