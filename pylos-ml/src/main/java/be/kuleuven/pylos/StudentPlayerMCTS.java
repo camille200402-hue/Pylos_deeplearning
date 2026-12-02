@@ -239,41 +239,40 @@ public class StudentPlayerMCTS extends PylosPlayer {
         }
         current.visitCount++;
     }
-    // Accumulate sparse Layer 0 weights for all active features in our 162-feature encoding
     //TODO only 1 of 2 weights on
+    // Accumulate sparse Layer 0 weights for the 120-feature TacticalEncoding
     private static void accumulateFeatures(PylosBoard board, PylosPlayerColor perspective, short[] acc, short[] l0Weights, int hiddenSize) {
+        int maxFeatures = l0Weights.length / hiddenSize; // 60 for value-60-32-50, 120 for value-120-32-50
         PylosLocation[] locations = board.getLocations();
 
-        // 1. Occupancy (0..59) & Blocked Spheres (60..119)
+        // 1. SphereOccupancy (0..59: 30 own + 30 opp)
         for (PylosLocation loc : locations) {
             PylosSphere sphere = loc.getSphere();
             if (sphere != null) {
                 int idx = locationIndex(loc);
                 boolean isOwn = (sphere.PLAYER_COLOR == perspective);
-
-                // Occupancy feature
-                addWeightRow(acc, l0Weights, (isOwn ? 0 : 30) + idx, hiddenSize);
-
-                // Blocked feature (sphere cannot move/be removed because another sphere rests on it)
-                if (!sphere.canMove()) {
-                    addWeightRow(acc, l0Weights, (isOwn ? 60 : 90) + idx, hiddenSize);
+                int occFeature = (isOwn ? 0 : 30) + idx;
+                if (occFeature < maxFeatures) {
+                    addWeightRow(acc, l0Weights, occFeature, hiddenSize);
                 }
             }
         }
 
-        // 2. 2x2 Square Threats (120..147) & Playable Upper Cells (148..161)
-        // Iterate over all 14 upper cells (z = 1..3), each sits directly above a 2x2 square on level z-1
-        int upperIdx = 0; // 0..13
-        for (int z = 1; z <= 3; z++) {
-            int upperWidth = 4 - z;
-            for (int y = 0; y < upperWidth; y++) {
-                for (int x = 0; x < upperWidth; x++) {
-                    // Check the 4 supporting cells on level z - 1
+        if (maxFeatures <= 60) {
+            return;
+        }
+
+        // 2. 2x2 Square configurations (60..101: 14 squares * 3 features)
+        int sqIdx = 0;
+        for (int z = 0; z < 3; z++) {
+            int limit = 3 - z;
+            for (int y = 0; y < limit; y++) {
+                for (int x = 0; x < limit; x++) {
                     int ownCount = 0;
                     int oppCount = 0;
                     for (int dy = 0; dy <= 1; dy++) {
                         for (int dx = 0; dx <= 1; dx++) {
-                            PylosSphere s = board.getBoardLocation(x + dx, y + dy, z - 1).getSphere();
+                            PylosSphere s = board.getBoardLocation(x + dx, y + dy, z).getSphere();
                             if (s != null) {
                                 if (s.PLAYER_COLOR == perspective) ownCount++;
                                 else oppCount++;
@@ -281,20 +280,40 @@ public class StudentPlayerMCTS extends PylosPlayer {
                         }
                     }
 
-                    // 3-of-4 threat in the 2x2 square on level z - 1
-                    if (ownCount == 3 && oppCount == 0) {
-                        addWeightRow(acc, l0Weights, 120 + upperIdx, hiddenSize);
-                    } else if (oppCount == 3 && ownCount == 0) {
-                        addWeightRow(acc, l0Weights, 134 + upperIdx, hiddenSize);
+                    int base = 60 + sqIdx * 3;
+                    if (ownCount == 3 && oppCount == 0 && base < maxFeatures) {
+                        addWeightRow(acc, l0Weights, base, hiddenSize);
+                    } else if (oppCount == 3 && ownCount == 0 && (base + 1) < maxFeatures) {
+                        addWeightRow(acc, l0Weights, base + 1, hiddenSize);
+                    } else if (ownCount == 4 && (base + 2) < maxFeatures) {
+                        addWeightRow(acc, l0Weights, base + 2, hiddenSize);
                     }
+                    sqIdx++;
+                }
+            }
+        }
 
-                    // Upper cell itself is playable (empty + 4 supports present)
-                    PylosLocation upperLoc = board.getBoardLocation(x, y, z);
-                    if (upperLoc.getSphere() == null && (ownCount + oppCount == 4)) {
-                        addWeightRow(acc, l0Weights, 148 + upperIdx, hiddenSize);
+        // 3. Placeable locations (102..119)
+        for (PylosLocation loc : locations) {
+            int placeableFeature = 102 + locationIndex(loc);
+            if (placeableFeature >= maxFeatures) {
+                continue;
+            }
+            if (loc.getSphere() == null) {
+                boolean placeable = true;
+                if (loc.Z > 0) {
+                    for (int dy = 0; dy <= 1; dy++) {
+                        for (int dx = 0; dx <= 1; dx++) {
+                            if (board.getBoardLocation(loc.X + dx, loc.Y + dy, loc.Z - 1).getSphere() == null) {
+                                placeable = false;
+                                break;
+                            }
+                        }
+                        if (!placeable) break;
                     }
-
-                    upperIdx++;
+                }
+                if (placeable) {
+                    addWeightRow(acc, l0Weights, placeableFeature, hiddenSize);
                 }
             }
         }
@@ -462,7 +481,7 @@ public class StudentPlayerMCTS extends PylosPlayer {
         public static final int QA = 255;
         public static final int QB = 64;
 
-        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpoints/value-162-32-50/quantised.bin");
+        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpoints/value-60-32-50/quantised.bin");
         public static final NetworkWeights WEIGHTS = NetworkWeights.loadAtClassInit(WEIGHTS_PATH, INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE);
 
         @Override
@@ -500,7 +519,7 @@ public class StudentPlayerMCTS extends PylosPlayer {
         public static final int QA = 255;
         public static final int QB = 64;
 
-        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpoints/policy-162-32-50/quantised.bin");
+        public static final Path WEIGHTS_PATH = Path.of("pylos-ml/src/main/training/checkpoints/policy-60-32-50/quantised.bin");
         public static final NetworkWeights WEIGHTS = NetworkWeights.loadAtClassInit(WEIGHTS_PATH, INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE);
 
         @Override
