@@ -32,7 +32,7 @@ pub fn export_quantized(model: &impl TwoLayerNetwork, path: impl AsRef<Path>) ->
     let l1w = l1.weight.val();
     let l1b = l1.bias.as_ref().unwrap().val();
     let hidden_size = l0w.dims()[1];
-    assert!(hidden_size > 0 && hidden_size.is_multiple_of(32));
+    assert!(hidden_size > 0 && hidden_size.is_multiple_of(16));
     assert_eq!(l0b.dims(), [hidden_size]);
     let output_size = l1w.dims()[1];
     assert!(output_size > 0);

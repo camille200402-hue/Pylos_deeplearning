@@ -16,7 +16,7 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 const NET_NAME: &str = "policy";
 
 type Encoding = TacticalEncoding;
-const HIDDEN_SIZE: usize = 32;
+const HIDDEN_SIZE: usize = 16;
 const NUM_OUTPUTS: usize = 991;
 const DATA_PATHS: &[&str] = &["data/run_20261125_154811_328"];
 
